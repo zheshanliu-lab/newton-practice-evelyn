@@ -1,21 +1,22 @@
-def first_derivative(f, x, h=1e-5):
-    """return the first derivative of a function"""
-    return (f(x + h) - f(x)) / h
+import numdifftools as nd
+import numpy as np
 
+def newton_multivariate(f, x0, tol=1e-5, max_iter=100):
+    x = np.array(x0, dtype=float)
 
-def newton(f, x0, tol, max_iter):
-
-    """return an optimized value with a starting x0 and newton formula"""
-
-    df = lambda x: first_derivative(f, x)
-    d2f = lambda x: first_derivative(df, x)
-
-    x = x0
+    grad_func = nd.Gradient(f)
+    hessian_func = nd.Hessian(f)
 
     for i in range(max_iter):
-        new_x = x - df(x) / d2f(x)
-        if abs(new_x - x) < tol:
+        grad = grad_func(x)
+        H = hessian_func(x)
+
+        step = np.linalg.solve(H, grad)
+        new_x = x - step
+
+        if np.linalg.norm(new_x - x) < tol:
             return new_x
+
         x = new_x
 
-    return new_x
+    return x
